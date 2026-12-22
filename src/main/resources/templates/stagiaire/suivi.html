@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon stage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <p><a th:href="@{/stagiaire/{e}(e=${etudiantId})}">← Mes stages</a></p>
+  <h1 th:text="${stage.sujet}"></h1>
+  <div th:replace="~{fragments/suivi :: infos}"></div>
+  <th:block th:with="base=@{/stagiaire/{e}/stages/{s}(e=${etudiantId}, s=${stage.id})}">
+
+    <h2>Mes étapes</h2>
+    <p th:if="${#lists.isEmpty(etapes)}">Aucune étape déclarée.</p>
+    <div class="tableau" th:unless="${#lists.isEmpty(etapes)}">
+      <table>
+        <thead><tr><th>Titre</th><th>Travaux</th><th>%</th><th>Déclarée le</th><th>Résultat</th><th>Commentaire</th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${etapes}">
+          <td th:text="${e.titre}"></td>
+          <td th:text="${e.travaux}"></td>
+          <td th:text="${e.pourcentage}"></td>
+          <td th:text="${#temporals.format(e.dateDeclaration, 'dd/MM/yyyy')}"></td>
+          <td><span th:replace="~{fragments/suivi :: statutEtape(${e.statut.name()})}"></span></td>
+          <td th:text="${e.commentaire}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Déclarer un avancement</h3>
+    <p th:if="${stage.statut.name() == 'A_VENIR'}">Disponible quand le stage aura commencé.</p>
+    <form class="carte" th:unless="${stage.statut.name() == 'A_VENIR'}" th:action="${base + '/etapes'}" method="post">
+      <label>Titre <input type="text" name="titre" maxlength="255" required></label>
+      <label>Travaux réalisés <textarea name="travaux" maxlength="2000"></textarea></label>
+      <label>Pourcentage <input type="number" name="pourcentage" min="0" max="100" required></label>
+      <button type="submit">Déclarer</button>
+    </form>
+
+    <h2>Réunions</h2>
+    <p th:if="${#lists.isEmpty(reunions)}">Aucune réunion.</p>
+    <div class="tableau" th:unless="${#lists.isEmpty(reunions)}">
+      <table>
+        <thead><tr><th>Date</th><th>Lieu</th><th>Ordre du jour</th><th>Compte rendu</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${reunions}">
+          <td th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}"></td>
+          <td th:text="${r.lieu}"></td>
+          <td th:text="${r.ordreDuJour}"></td>
+          <td th:text="${r.compteRendu}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section th:replace="~{fragments/suivi :: observations}"></section>
+
+    <section th:replace="~{fragments/suivi :: livrables}"></section>
+    <h3>Déposer un livrable</h3>
+    <form class="carte" th:action="${base + '/livrables'}" method="post">
+      <label>Titre <input type="text" name="titre" maxlength="255" required></label>
+      <label>Lien (https://...) <input type="url" name="lien" maxlength="1000" required></label>
+      <label>Description <input type="text" name="description" maxlength="2000"></label>
+      <button type="submit">Déposer</button>
+    </form>
+  </th:block>
+</main>
+</body>
+</html>

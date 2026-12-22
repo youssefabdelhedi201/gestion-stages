@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1 th:text="${id == null ? 'Nouveau stage' : 'Modifier un stage'}"></h1>
+  <form class="carte" method="post" th:object="${form}"
+        th:action="${id == null} ? @{/stages} : @{/stages/{id}(id=${id})}">
+    <div class="flash erreur" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+    </div>
+    <label>Sujet
+      <input type="text" th:field="*{sujet}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('sujet')}" th:errors="*{sujet}"></p>
+    <label>Description
+      <textarea th:field="*{description}"></textarea>
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+    <label>Date de début
+      <input type="date" th:field="*{dateDebut}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('dateDebut')}" th:errors="*{dateDebut}"></p>
+    <label>Date de fin
+      <input type="date" th:field="*{dateFin}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('dateFin')}" th:errors="*{dateFin}"></p>
+    <label>Étudiant
+      <select th:field="*{etudiantId}">
+        <option value="">Choisir...</option>
+        <option th:each="e : ${etudiants}" th:value="${e.id}" th:text="${e.nomComplet}"></option>
+      </select>
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('etudiantId')}" th:errors="*{etudiantId}"></p>
+    <label>Entreprise
+      <select th:field="*{entrepriseId}">
+        <option value="">Choisir...</option>
+        <option th:each="c : ${entreprises}" th:value="${c.id}" th:text="${c.nom}"></option>
+      </select>
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('entrepriseId')}" th:errors="*{entrepriseId}"></p>
+    <button type="submit">Enregistrer</button>
+    <a th:href="@{/stages}">Annuler</a>
+  </form>
+</main>
+</body>
+</html>

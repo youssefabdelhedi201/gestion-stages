@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Morceaux communs aux espaces enseignant et étudiant -->
+<span th:fragment="statutStage(s)" class="badge"
+      th:text="${s == 'A_VENIR' ? 'À venir' : (s == 'EN_COURS' ? 'En cours' : 'Terminé')}"></span>
+
+<span th:fragment="statutEtape(s)" class="badge" th:classappend="${s}"
+      th:text="${s == 'DECLAREE' ? 'En attente' : (s == 'VALIDEE' ? 'Validée' : 'Refusée')}"></span>
+
+<div th:fragment="infos" class="carte">
+  <p><strong>Étudiant :</strong> <span th:text="${stage.etudiant.nomComplet}"></span></p>
+  <p><strong>Entreprise :</strong> <span th:text="${stage.entreprise.nom}"></span>
+    <span th:if="${stage.entreprise.ville}" th:text="'(' + ${stage.entreprise.ville} + ')'"></span></p>
+  <p><strong>Période :</strong> du <span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}"></span>
+    au <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span>
+    <span th:replace="~{fragments/suivi :: statutStage(${stage.statut.name()})}"></span></p>
+  <p><strong>Encadrant :</strong>
+    <span th:text="${stage.etudiant.encadrant != null ? stage.etudiant.encadrant.nomComplet : 'aucun'}"></span></p>
+  <p th:if="${stage.description}" th:text="${stage.description}"></p>
+  <p><strong>Avancement validé :</strong> <span th:text="${avancement} + ' %'"></span></p>
+  <progress max="100" th:value="${avancement}"></progress>
+</div>
+
+<section th:fragment="observations">
+  <h2>Observations et recommandations</h2>
+  <p th:if="${#lists.isEmpty(observations)}">Aucune observation.</p>
+  <div class="tableau" th:unless="${#lists.isEmpty(observations)}">
+    <table>
+      <thead><tr><th>Date</th><th>Observation</th><th>Recommandation</th></tr></thead>
+      <tbody>
+      <tr th:each="o : ${observations}">
+        <td th:text="${#temporals.format(o.date, 'dd/MM/yyyy')}"></td>
+        <td th:text="${o.contenu}"></td>
+        <td th:text="${o.recommandation}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section th:fragment="livrables">
+  <h2>Livrables</h2>
+  <p th:if="${#lists.isEmpty(livrables)}">Aucun livrable.</p>
+  <div class="tableau" th:unless="${#lists.isEmpty(livrables)}">
+    <table>
+      <thead><tr><th>Titre</th><th>Description</th><th>Déposé le</th></tr></thead>
+      <tbody>
+      <tr th:each="l : ${livrables}">
+        <td><a th:href="${l.lien}" th:text="${l.titre}" target="_blank" rel="noopener"></a></td>
+        <td th:text="${l.description}"></td>
+        <td th:text="${#temporals.format(l.dateDepot, 'dd/MM/yyyy')}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</body>
+</html>

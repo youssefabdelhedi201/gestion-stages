@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Espace étudiant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1 th:text="'Bonjour ' + ${etudiant.nomComplet}"></h1>
+  <p th:text="'Encadrant : ' + ${etudiant.encadrant != null ? etudiant.encadrant.nomComplet : 'aucun'}"></p>
+  <h2>Mes stages</h2>
+  <p th:if="${#lists.isEmpty(stages)}">Aucun stage.</p>
+  <div class="tableau" th:unless="${#lists.isEmpty(stages)}">
+    <table>
+      <thead><tr><th>Sujet</th><th>Entreprise</th><th>Début</th><th>Fin</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+      <tr th:each="s : ${stages}">
+        <td th:text="${s.sujet}"></td>
+        <td th:text="${s.entreprise.nom}"></td>
+        <td th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}"></td>
+        <td th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}"></td>
+        <td><span th:replace="~{fragments/suivi :: statutStage(${s.statut.name()})}"></span></td>
+        <td><a th:href="@{/stagiaire/{e}/stages/{s}(e=${etudiant.id}, s=${s.id})}">Suivi</a></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

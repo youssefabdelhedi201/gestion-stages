@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titre)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titre} + ' · Stages'">Stages</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="nav">
+  <strong>Gestion des stages</strong>
+  <a th:href="@{/}">Tableau de bord</a>
+  <a th:href="@{/etudiants}">Étudiants</a>
+  <a th:href="@{/enseignants}">Enseignants</a>
+  <a th:href="@{/entreprises}">Entreprises</a>
+  <a th:href="@{/stages}">Stages</a>
+  <a th:href="@{/encadrant}">Espace enseignant</a>
+  <a th:href="@{/stagiaire}">Espace étudiant</a>
+  <a th:href="@{/csr/index.html}">Version CSR</a>
+</nav>
+
+<!-- messages flash : présents une seule fois, juste après une redirection -->
+<th:block th:fragment="flash">
+  <p class="flash" th:if="${succes}" th:text="${succes}"></p>
+  <p class="flash erreur" th:if="${erreur}" th:text="${erreur}"></p>
+</th:block>
+</body>
+</html>

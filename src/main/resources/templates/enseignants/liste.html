@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enseignants')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1>Enseignants</h1>
+  <p><a class="bouton" th:href="@{/enseignants/nouveau}">Ajouter un enseignant</a></p>
+  <p th:if="${#lists.isEmpty(enseignants)}">Aucun enseignant.</p>
+  <div class="tableau" th:unless="${#lists.isEmpty(enseignants)}">
+    <table>
+      <thead><tr><th>Nom</th><th>Email</th><th>Département</th><th>Actions</th></tr></thead>
+      <tbody>
+      <tr th:each="p : ${enseignants}">
+        <td th:text="${p.nomComplet}"></td>
+        <td th:text="${p.email}"></td>
+        <td th:text="${p.departement}"></td>
+        <td class="actions">
+          <a th:href="@{/enseignants/{id}/modifier(id=${p.id})}">Modifier</a>
+          <form th:action="@{/enseignants/{id}/supprimer(id=${p.id})}" method="post"
+                onsubmit="return confirm('Confirmer la suppression ?')">
+            <button type="submit" class="danger">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

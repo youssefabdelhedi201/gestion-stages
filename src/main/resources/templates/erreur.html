@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titre})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1 th:text="${titre}"></h1>
+  <p class="flash erreur" th:text="${message}"></p>
+  <p><a th:href="@{/}">Retour à l'accueil</a></p>
+</main>
+</body>
+</html>

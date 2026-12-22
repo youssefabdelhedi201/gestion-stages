@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Suivi du stage')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <p><a th:href="@{/encadrant/{p}(p=${enseignantId})}">← Mes stages</a></p>
+  <h1 th:text="${stage.sujet}"></h1>
+  <div th:replace="~{fragments/suivi :: infos}"></div>
+  <th:block th:with="base=@{/encadrant/{p}/stages/{s}(p=${enseignantId}, s=${stage.id})}">
+
+    <h2>Étapes de progression</h2>
+    <p th:if="${#lists.isEmpty(etapes)}">Aucune étape déclarée.</p>
+    <article class="carte" th:each="e : ${etapes}">
+      <h3 th:text="${e.titre} + ' (' + ${e.pourcentage} + ' %)'"></h3>
+      <p><span th:replace="~{fragments/suivi :: statutEtape(${e.statut.name()})}"></span>
+        déclarée le <span th:text="${#temporals.format(e.dateDeclaration, 'dd/MM/yyyy')}"></span></p>
+      <p th:text="${e.travaux}"></p>
+      <p th:if="${e.commentaire}" th:text="'Commentaire : ' + ${e.commentaire}"></p>
+      <form th:if="${e.statut.name() == 'DECLAREE'}" th:action="${base + '/etapes/' + e.id}" method="post">
+        <label>Commentaire <input type="text" name="commentaire" maxlength="255"></label>
+        <button type="submit" name="valider" value="true">Valider</button>
+        <button type="submit" name="valider" value="false" class="danger">Refuser</button>
+      </form>
+    </article>
+
+    <h2>Réunions</h2>
+    <p th:if="${#lists.isEmpty(reunions)}">Aucune réunion.</p>
+    <article class="carte" th:each="r : ${reunions}">
+      <h3 th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')} + ' · ' + ${r.ordreDuJour}"></h3>
+      <p th:if="${r.lieu}" th:text="'Lieu : ' + ${r.lieu}"></p>
+      <p th:if="${r.compteRendu}" th:text="'Compte rendu : ' + ${r.compteRendu}"></p>
+      <details>
+        <summary>Modifier / compte rendu</summary>
+        <form th:action="${base + '/reunions/' + r.id}" method="post">
+          <label>Date et heure
+            <input type="datetime-local" name="dateHeure" required
+                   th:value="${#temporals.format(r.dateHeure, 'yyyy-MM-dd''T''HH:mm')}">
+          </label>
+          <label>Lieu <input type="text" name="lieu" maxlength="255" th:value="${r.lieu}"></label>
+          <label>Ordre du jour
+            <input type="text" name="ordreDuJour" maxlength="255" required th:value="${r.ordreDuJour}">
+          </label>
+          <label>Compte rendu <textarea name="compteRendu" maxlength="2000" th:text="${r.compteRendu}"></textarea></label>
+          <button type="submit">Enregistrer</button>
+        </form>
+      </details>
+      <form th:action="${base + '/reunions/' + r.id + '/supprimer'}" method="post"
+            onsubmit="return confirm('Supprimer cette réunion ?')">
+        <button type="submit" class="danger">Supprimer</button>
+      </form>
+    </article>
+
+    <h3>Planifier une réunion</h3>
+    <form class="carte" th:action="${base + '/reunions'}" method="post">
+      <label>Date et heure <input type="datetime-local" name="dateHeure" required></label>
+      <label>Lieu <input type="text" name="lieu" maxlength="255"></label>
+      <label>Ordre du jour <input type="text" name="ordreDuJour" maxlength="255" required></label>
+      <button type="submit">Planifier</button>
+    </form>
+
+    <section th:replace="~{fragments/suivi :: observations}"></section>
+    <h3>Ajouter une observation</h3>
+    <form class="carte" th:action="${base + '/observations'}" method="post">
+      <label>Observation <textarea name="contenu" maxlength="2000" required></textarea></label>
+      <label>Recommandation <textarea name="recommandation" maxlength="2000"></textarea></label>
+      <button type="submit">Ajouter</button>
+    </form>
+
+    <section th:replace="~{fragments/suivi :: livrables}"></section>
+  </th:block>
+</main>
+</body>
+</html>

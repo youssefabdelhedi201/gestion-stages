@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stages')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1>Stages</h1>
+  <p><a class="bouton" th:href="@{/stages/nouveau}">Ajouter un stage</a></p>
+  <p th:if="${#lists.isEmpty(stages)}">Aucun stage.</p>
+  <div class="tableau" th:unless="${#lists.isEmpty(stages)}">
+    <table>
+      <thead><tr><th>Sujet</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Début</th><th>Fin</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+      <tr th:each="s : ${stages}">
+        <td th:text="${s.sujet}"></td>
+        <td th:text="${s.etudiant.nomComplet}"></td>
+        <td th:text="${s.entreprise.nom}"></td>
+        <td th:text="${s.etudiant.encadrant != null ? s.etudiant.encadrant.nomComplet : 'aucun'}"></td>
+        <td th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}"></td>
+        <td th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}"></td>
+        <td><span th:replace="~{fragments/suivi :: statutStage(${s.statut.name()})}"></span></td>
+        <td class="actions">
+          <a th:href="@{/stages/{id}/modifier(id=${s.id})}">Modifier</a>
+          <form th:action="@{/stages/{id}/supprimer(id=${s.id})}" method="post"
+                onsubmit="return confirm('Confirmer la suppression ?')">
+            <button type="submit" class="danger">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

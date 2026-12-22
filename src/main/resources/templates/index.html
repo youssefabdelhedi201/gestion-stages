@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1>Tableau de bord</h1>
+  <div class="grille">
+    <div class="carte chiffre"><strong th:text="${stats.totalStages}"></strong> stage(s)</div>
+    <div class="carte chiffre"><strong th:text="${stats.etudiantsSansEncadrant}"></strong> étudiant(s) sans encadrant</div>
+    <div class="carte chiffre"><strong th:text="${stats.etapesEnAttente}"></strong> étape(s) en attente</div>
+  </div>
+  <div class="grille">
+    <div class="carte">
+      <h2>Par statut</h2>
+      <p th:if="${stats.parStatut.isEmpty()}">Aucun stage.</p>
+      <table>
+        <tr th:each="ligne : ${stats.parStatut}">
+          <td><span th:replace="~{fragments/suivi :: statutStage(${ligne.key})}"></span></td>
+          <td th:text="${ligne.value}"></td>
+        </tr>
+      </table>
+    </div>
+    <div class="carte">
+      <h2>Par entreprise</h2>
+      <p th:if="${stats.parEntreprise.isEmpty()}">Aucun stage.</p>
+      <table>
+        <tr th:each="ligne : ${stats.parEntreprise}"><td th:text="${ligne.key}"></td><td th:text="${ligne.value}"></td></tr>
+      </table>
+    </div>
+    <div class="carte">
+      <h2>Par encadrant</h2>
+      <p th:if="${stats.parEncadrant.isEmpty()}">Aucun stage.</p>
+      <table>
+        <tr th:each="ligne : ${stats.parEncadrant}">
+          <td th:text="${ligne.key == 'Non affecte' ? 'Non affecté' : ligne.key}"></td><td th:text="${ligne.value}"></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</main>
+</body>
+</html>

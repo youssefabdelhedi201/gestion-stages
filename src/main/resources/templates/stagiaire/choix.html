@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Espace étudiant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1>Espace étudiant</h1>
+  <p>Qui êtes-vous ?</p>
+  <p th:if="${#lists.isEmpty(etudiants)}">Aucun étudiant.</p>
+  <ul class="choix">
+    <li th:each="e : ${etudiants}">
+      <a th:href="@{/stagiaire/{id}(id=${e.id})}" th:text="${e.nomComplet}"></a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>

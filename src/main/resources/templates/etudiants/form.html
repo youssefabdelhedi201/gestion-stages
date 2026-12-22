@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiant')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1 th:text="${id == null ? 'Nouvel étudiant' : 'Modifier un étudiant'}"></h1>
+  <form class="carte" method="post" th:object="${form}"
+        th:action="${id == null} ? @{/etudiants} : @{/etudiants/{id}(id=${id})}">
+    <div class="flash erreur" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+    </div>
+    <label>Matricule
+      <input type="text" th:field="*{matricule}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('matricule')}" th:errors="*{matricule}"></p>
+    <label>Nom
+      <input type="text" th:field="*{nom}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></p>
+    <label>Prénom
+      <input type="text" th:field="*{prenom}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></p>
+    <label>Email
+      <input type="email" th:field="*{email}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    <label>Filière
+      <input type="text" th:field="*{filiere}">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('filiere')}" th:errors="*{filiere}"></p>
+    <button type="submit">Enregistrer</button>
+    <a th:href="@{/etudiants}">Annuler</a>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Étudiants')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <h1>Étudiants</h1>
+  <p><a class="bouton" th:href="@{/etudiants/nouveau}">Ajouter un étudiant</a></p>
+  <p th:if="${#lists.isEmpty(etudiants)}">Aucun étudiant.</p>
+  <div class="tableau" th:unless="${#lists.isEmpty(etudiants)}">
+    <table>
+      <thead><tr><th>Matricule</th><th>Nom</th><th>Email</th><th>Filière</th><th>Encadrant</th><th>Actions</th></tr></thead>
+      <tbody>
+      <tr th:each="e : ${etudiants}">
+        <td th:text="${e.matricule}"></td>
+        <td th:text="${e.nomComplet}"></td>
+        <td th:text="${e.email}"></td>
+        <td th:text="${e.filiere}"></td>
+        <td>
+          <form class="ligne" th:action="@{/etudiants/{id}/encadrant(id=${e.id})}" method="post">
+            <select name="enseignantId" aria-label="Encadrant">
+              <option value="">(aucun)</option>
+              <option th:each="p : ${enseignants}" th:value="${p.id}" th:text="${p.nomComplet}"
+                      th:selected="${e.encadrant != null and e.encadrant.id == p.id}"></option>
+            </select>
+            <button type="submit">Affecter</button>
+          </form>
+        </td>
+        <td class="actions">
+          <a th:href="@{/etudiants/{id}/modifier(id=${e.id})}">Modifier</a>
+          <form th:action="@{/etudiants/{id}/supprimer(id=${e.id})}" method="post"
+                onsubmit="return confirm('Confirmer la suppression ?')">
+            <button type="submit" class="danger">Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>
