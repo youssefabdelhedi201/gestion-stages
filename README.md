@@ -131,6 +131,7 @@ Errors are "problem detail" JSON: 400 invalid input, 403 wrong person, 404 not f
 - [Étudiant 1: SSR](docs/Aziz_Etudiant1_SSR.md)
 - [Étudiant 2: REST and CSR](docs/Firas_Etudiant2_API_CSR.md)
 - [Étudiant 3: domain, persistence, Docker](docs/Youssef_Etudiant3_Metier.md)
+- [Rapport d'architecture (PDF)](docs/Rapport_Architecture_Gestion_Stages.pdf)
 
 ## Suggested Git split
 
