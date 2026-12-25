@@ -1,5 +1,6 @@
 package com.iit.stages.web;
 
+import com.iit.stages.domain.entity.StatutStage;
 import com.iit.stages.domain.exception.BusinessRuleException;
 import com.iit.stages.domain.service.EntrepriseService;
 import com.iit.stages.domain.service.EtudiantService;
@@ -24,9 +25,18 @@ public class StageWebController {
         this.service = service; this.etudiants = etudiants; this.entreprises = entreprises;
     }
 
+    /** q = texte recherché ; statut null = tous les statuts. */
     @GetMapping
-    public String liste(Model model) {
-        model.addAttribute("stages", service.findAll());
+    public String liste(@RequestParam(defaultValue = "") String q,
+                        @RequestParam(required = false) StatutStage statut, Model model) {
+        model.addAttribute("stages", service.findAll().stream()
+                .filter(s -> Recherche.correspond(q, s.getSujet(), s.getEtudiant().getNomComplet(),
+                        s.getEntreprise().getNom()))
+                .filter(s -> statut == null || s.getStatut() == statut)
+                .toList());
+        model.addAttribute("q", q);
+        model.addAttribute("statut", statut);
+        model.addAttribute("statuts", StatutStage.values());
         return "stages/liste";
     }
 

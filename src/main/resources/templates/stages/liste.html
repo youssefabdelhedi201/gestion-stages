@@ -7,7 +7,22 @@
   <th:block th:replace="~{fragments/layout :: flash}"></th:block>
   <h1>Stages</h1>
   <p><a class="bouton" th:href="@{/stages/nouveau}">Ajouter un stage</a></p>
-  <p th:if="${#lists.isEmpty(stages)}">Aucun stage.</p>
+  <form class="filtres" th:action="@{/stages}" method="get" role="search">
+    <label>Rechercher
+      <input type="search" name="q" maxlength="255" placeholder="Sujet, étudiant, entreprise" th:value="${q}">
+    </label>
+    <label>Statut
+      <select name="statut">
+        <option value="">Tous</option>
+        <option th:each="v : ${statuts}" th:value="${v.name()}" th:selected="${v == statut}"
+                th:text="${v.name() == 'A_VENIR' ? 'À venir' : (v.name() == 'EN_COURS' ? 'En cours' : 'Terminé')}"></option>
+      </select>
+    </label>
+    <button type="submit">Filtrer</button>
+    <a th:if="${!#strings.isEmpty(q) or statut != null}" th:href="@{/stages}">Effacer</a>
+  </form>
+  <p th:if="${#lists.isEmpty(stages)}"
+     th:text="${!#strings.isEmpty(q) or statut != null} ? 'Aucun stage ne correspond à la recherche.' : 'Aucun stage.'"></p>
   <div class="tableau" th:unless="${#lists.isEmpty(stages)}">
     <table>
       <thead><tr><th>Sujet</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Début</th><th>Fin</th><th>Statut</th><th>Actions</th></tr></thead>

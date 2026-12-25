@@ -34,6 +34,11 @@ td button + button { margin-left: .4rem; }
 form.carte { max-width: 36rem; }
 form label { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .7rem; font-weight: 600; }
 form.ligne { display: flex; gap: .4rem; }
+form.filtres { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; margin-bottom: 1rem; }
+form.filtres label { margin-bottom: 0; }
+form.filtres input[type="search"] { width: 18rem; }
+form.filtres label.case { flex-direction: row; align-items: center; gap: .4rem; }
+form.filtres label.case, form.filtres a { padding: .4rem 0; }
 input, select, textarea { font: inherit; font-weight: 400; padding: .4rem .5rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; max-width: 100%; }
 textarea { min-height: 5rem; resize: vertical; }
 button, .bouton { font: inherit; cursor: pointer; padding: .4rem .9rem; border: 1px solid var(--bleu); border-radius: 6px; background: var(--bleu); color: #fff; text-decoration: none; display: inline-block; }

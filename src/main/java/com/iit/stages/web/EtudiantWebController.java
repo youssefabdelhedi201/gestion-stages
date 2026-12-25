@@ -22,9 +22,16 @@ public class EtudiantWebController {
         this.service = service; this.enseignants = enseignants;
     }
 
+    /** q = texte recherché ; sansEncadrant = seulement les étudiants à affecter. */
     @GetMapping
-    public String liste(Model model) {
-        model.addAttribute("etudiants", service.findAll());
+    public String liste(@RequestParam(defaultValue = "") String q,
+                        @RequestParam(defaultValue = "false") boolean sansEncadrant, Model model) {
+        model.addAttribute("etudiants", service.findAll().stream()
+                .filter(e -> Recherche.correspond(q, e.getMatricule(), e.getNomComplet(), e.getEmail(), e.getFiliere()))
+                .filter(e -> !sansEncadrant || e.getEncadrant() == null)
+                .toList());
+        model.addAttribute("q", q);
+        model.addAttribute("sansEncadrant", sansEncadrant);
         model.addAttribute("enseignants", enseignants.findAll());
         return "etudiants/liste";
     }
