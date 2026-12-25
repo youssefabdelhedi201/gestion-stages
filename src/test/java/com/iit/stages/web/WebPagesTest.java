@@ -2,6 +2,7 @@ package com.iit.stages.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -160,5 +161,46 @@ class WebPagesTest {
         assertThat(etudiants.findById(etudiant.getId()).getEncadrant()).isNull();
         mvc.perform(post(url).param("enseignantId", autre.getId().toString()));
         assertThat(etudiants.findById(etudiant.getId()).getEncadrant().getId()).isEqualTo(autre.getId());
+    }
+
+    private void liste(String url, String attendu, String absent) throws Exception {
+        mvc.perform(get(url)).andExpect(status().isOk())
+                .andExpect(content().string(containsString(attendu)))
+                .andExpect(content().string(not(containsString(absent))));
+    }
+
+    @Test
+    void rechercheEtudiantsIgnoreCasseEtAccents() throws Exception {
+        etudiants.create(new Etudiant("WEB003", "Bélaïd", "Héla", "web.hela@example.com", "Réseaux"));
+        liste("/etudiants?q=BELAID hela", "WEB003", "WEB001");
+        liste("/etudiants?q=reseaux", "WEB003", "WEB001");
+        liste("/etudiants?q=web001", "WEB001", "WEB003");
+        page("/etudiants?q=", "WEB003");
+        liste("/etudiants?q=introuvable", "Aucun étudiant ne correspond", "WEB001");
+    }
+
+    @Test
+    void filtreEtudiantsSansEncadrant() throws Exception {
+        etudiants.create(new Etudiant("WEB003", "Libre", "Ali", "web.libre@example.com", "ARSI"));
+        liste("/etudiants?sansEncadrant=true", "WEB003", "WEB001");
+        liste("/etudiants?q=ines&sansEncadrant=true", "Aucun étudiant ne correspond", "WEB001");
+    }
+
+    @Test
+    void filtreStagesParTexteEtStatut() throws Exception {
+        stages.create(new StageData("Projet futur", null, LocalDate.now().plusDays(60),
+                LocalDate.now().plusDays(90), etudiant.getId(), entreprise.getId()));
+        liste("/stages?statut=EN_COURS", "Sujet web de test", "Projet futur");
+        liste("/stages?statut=A_VENIR", "Projet futur", "Sujet web de test");
+        liste("/stages?q=futur&statut=", "Projet futur", "Sujet web de test");
+        page("/stages?q=webcorp ines", "Sujet web de test");
+        liste("/stages?q=futur&statut=EN_COURS", "Aucun stage ne correspond", "Projet futur");
+    }
+
+    @Test
+    void texteRechercheEstEchappe() throws Exception {
+        mvc.perform(get("/etudiants").param("q", "\"><script>alert(1)</script>"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("<script>alert(1)"))));
     }
 }

@@ -7,7 +7,18 @@
   <th:block th:replace="~{fragments/layout :: flash}"></th:block>
   <h1>Étudiants</h1>
   <p><a class="bouton" th:href="@{/etudiants/nouveau}">Ajouter un étudiant</a></p>
-  <p th:if="${#lists.isEmpty(etudiants)}">Aucun étudiant.</p>
+  <form class="filtres" th:action="@{/etudiants}" method="get" role="search">
+    <label>Rechercher
+      <input type="search" name="q" maxlength="255" placeholder="Nom, matricule, email, filière" th:value="${q}">
+    </label>
+    <label class="case">
+      <input type="checkbox" name="sansEncadrant" value="true" th:checked="${sansEncadrant}"> Sans encadrant
+    </label>
+    <button type="submit">Filtrer</button>
+    <a th:if="${!#strings.isEmpty(q) or sansEncadrant}" th:href="@{/etudiants}">Effacer</a>
+  </form>
+  <p th:if="${#lists.isEmpty(etudiants)}"
+     th:text="${!#strings.isEmpty(q) or sansEncadrant} ? 'Aucun étudiant ne correspond à la recherche.' : 'Aucun étudiant.'"></p>
   <div class="tableau" th:unless="${#lists.isEmpty(etudiants)}">
     <table>
       <thead><tr><th>Matricule</th><th>Nom</th><th>Email</th><th>Filière</th><th>Encadrant</th><th>Actions</th></tr></thead>

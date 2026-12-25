@@ -27,6 +27,7 @@ Paths start at `src/main/java/com/iit/stages/web/` unless another folder is writ
 | `EncadrantWebController.java` | Teacher space `/encadrant/...` |
 | `StagiaireWebController.java` | Student space `/stagiaire/...` |
 | `Actions.java` | Runs an action and prepares the success or error flash message |
+| `Recherche.java` | Text search for the lists: ignores case and accents |
 | `WebExceptionHandler.java` | Friendly 404 and 403 pages |
 | `form/*Form.java` | JavaBeans that receive form data, with Bean Validation |
 | `src/main/resources/templates/fragments/layout.html` | Shared `head`, `nav` and flash messages |
@@ -147,6 +148,23 @@ public class WebExceptionHandler {
 ### 3.7 `open-in-view=false`
 
 The database session is closed **before** the template is rendered. The template cannot load a lazy relation at that moment. This works here because the relations I read (`stage.etudiant.encadrant`, `stage.entreprise`) are `@ManyToOne`, loaded eagerly, and the lists (réunions, étapes...) are loaded by the controller through `SuiviService`.
+
+### 3.8 Search and filters in the lists
+
+`/etudiants?q=reseaux&sansEncadrant=true` and `/stages?q=stock&statut=EN_COURS` filter the lists.
+
+```java
+model.addAttribute("stages", service.findAll().stream()
+        .filter(s -> Recherche.correspond(q, s.getSujet(), s.getEtudiant().getNomComplet(),
+                s.getEntreprise().getNom()))
+        .filter(s -> statut == null || s.getStatut() == statut)
+        .toList());
+```
+
+- The form uses **GET**, because a search changes nothing. The filter is in the URL, so it can be bookmarked or shared.
+- `Recherche.correspond` ignores case and accents. **Every** word must appear in at least one field.
+- `statut` is an enum: Spring converts the text of the URL. An empty value becomes `null` (all statuses).
+- `statut` is computed from the dates and not stored, so it is not a column to query. I filter in memory, which is fine for small lists; for thousands of rows I would use a query with pagination.
 
 ## 4. One complete scenario: the teacher validates an étape
 
