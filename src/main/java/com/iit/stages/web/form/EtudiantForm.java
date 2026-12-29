@@ -13,7 +13,7 @@ public class EtudiantForm {
     private String nom;
     @NotBlank(message = "Le prénom est obligatoire") @Size(max = 255, message = "255 caractères maximum")
     private String prenom;
-    @NotBlank(message = "L'email est obligatoire") @Email(message = "Email invalide")
+    @NotBlank(message = "L’email est obligatoire") @Email(message = "Email invalide")
     @Size(max = 255, message = "255 caractères maximum")
     private String email;
     @Size(max = 255, message = "255 caractères maximum")
