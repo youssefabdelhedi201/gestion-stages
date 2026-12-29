@@ -11,11 +11,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class StageRestController {
     private final StageService stages;
-    private final SuiviService suivi;
     private final StatistiqueService statistiques;
 
-    public StageRestController(StageService stages, SuiviService suivi, StatistiqueService statistiques) {
-        this.stages = stages; this.suivi = suivi; this.statistiques = statistiques;
+    public StageRestController(StageService stages, StatistiqueService statistiques) {
+        this.stages = stages; this.statistiques = statistiques;
     }
 
     @GetMapping("/stages")

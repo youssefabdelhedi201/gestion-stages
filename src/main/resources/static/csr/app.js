@@ -20,6 +20,20 @@ function afficherMessage(texte, erreur) {
   message.hidden = false;
 }
 
+// ---------- affichage en francais (l'API garde ses codes et ses dates ISO) ----------
+const STATUTS = {
+  A_VENIR: 'À venir', EN_COURS: 'En cours', TERMINE: 'Terminé',
+  DECLAREE: 'En attente', VALIDEE: 'Validée', REFUSEE: 'Refusée'
+};
+const statut = code => STATUTS[code] ?? code;
+
+// '2026-12-29' -> '29/12/2026' ; '2026-12-29T10:00:00' -> '29/12/2026 10:00'
+function dateFr(iso) {
+  if (!iso) return '';
+  const [jour, heure] = iso.split('T');
+  return jour.split('-').reverse().join('/') + (heure ? ' ' + heure.slice(0, 5) : '');
+}
+
 // ---------- petits outils DOM (textContent : pas d'injection HTML) ----------
 function el(tag, attrs = {}, ...enfants) {
   const n = document.createElement(tag);
@@ -137,7 +151,7 @@ async function pageStages(edition) {
   vue.replaceChildren(
     el('h1', {}, 'Stages'),
     table([['Sujet', s => s.sujet], ['Étudiant', s => s.etudiant], ['Entreprise', s => s.entreprise],
-           ['Encadrant', s => s.encadrant], ['Début', s => s.dateDebut], ['Fin', s => s.dateFin], ['Statut', s => s.statut]],
+           ['Encadrant', s => s.encadrant], ['Début', s => dateFr(s.dateDebut)], ['Fin', s => dateFr(s.dateFin)], ['Statut', s => statut(s.statut)]],
       stages, s => [
         bouton('Modifier', () => ouvrir(() => pageStages(s))),
         bouton('Supprimer', () => confirm('Supprimer ce stage et son suivi ?') && executer(() => api('/stages/' + s.id, 'DELETE')), 'danger')
@@ -149,12 +163,12 @@ async function pageStages(edition) {
 
 async function pageStats() {
   const s = await api('/statistiques');
-  const bloc = (titre, objet) => el('div', { class: 'carte' }, el('h2', {}, titre),
-    table([['Libellé', l => l[0]], ['Stages', l => l[1]]], Object.entries(objet)));
+  const bloc = (titre, objet, libelle = l => l) => el('div', { class: 'carte' }, el('h2', {}, titre),
+    table([['Libellé', l => libelle(l[0])], ['Stages', l => l[1]]], Object.entries(objet)));
   vue.replaceChildren(
     el('h1', {}, 'Statistiques'),
     el('p', {}, `${s.totalStages} stage(s) · ${s.etudiantsSansEncadrant} étudiant(s) sans encadrant · ${s.etapesEnAttente} étape(s) en attente`),
-    bloc('Par statut', s.parStatut), bloc('Par entreprise', s.parEntreprise), bloc('Par encadrant', s.parEncadrant));
+    bloc('Par statut', s.parStatut, statut), bloc('Par entreprise', s.parEntreprise), bloc('Par encadrant', s.parEncadrant));
 }
 
 // ---------- espaces enseignant et etudiant ----------
@@ -180,7 +194,7 @@ async function pageEspace(role) {
     }
     const stages = await api(base + '/stages');
     contenu.push(el('h2', {}, 'Stages'),
-      table([['Sujet', s => s.sujet], ['Étudiant', s => s.etudiant], ['Entreprise', s => s.entreprise], ['Statut', s => s.statut]],
+      table([['Sujet', s => s.sujet], ['Étudiant', s => s.etudiant], ['Entreprise', s => s.entreprise], ['Statut', s => statut(s.statut)]],
         stages, s => [bouton('Suivi', () => { etat.stage = s.id; etat.reunion = null; afficher(); })]));
     if (!stages.some(s => s.id === etat.stage)) etat.stage = null; // stage supprime ou reaffecte
     if (etat.stage) contenu.push(...await blocSuivi(enseignant, base, etat));
@@ -202,27 +216,27 @@ async function blocSuivi(enseignant, base, etat) {
   const lien = l => el('a', { href: l.lien, target: '_blank', rel: 'noopener' }, l.titre);
   const blocs = [
     el('h2', {}, 'Suivi : ' + s.stage.sujet),
-    el('p', {}, `${s.stage.entreprise} · du ${s.stage.dateDebut} au ${s.stage.dateFin} · encadrant : ${s.stage.encadrant ?? 'aucun'} · avancement validé : ${s.avancement}%`),
+    el('p', {}, `${s.stage.entreprise} · du ${dateFr(s.stage.dateDebut)} au ${dateFr(s.stage.dateFin)} · encadrant : ${s.stage.encadrant ?? 'aucun'} · avancement validé : ${s.avancement}%`),
 
     el('h3', {}, 'Étapes de progression'),
-    table([['Titre', e => e.titre], ['Travaux', e => e.travaux], ['%', e => e.pourcentage], ['Statut', e => e.statut], ['Commentaire', e => e.commentaire]],
+    table([['Titre', e => e.titre], ['Travaux', e => e.travaux], ['%', e => e.pourcentage], ['Statut', e => statut(e.statut)], ['Commentaire', e => e.commentaire]],
       s.etapes, enseignant ? e => e.statut !== 'DECLAREE' ? [] : [
         bouton('Valider', () => evaluer(base, e.id, true)),
         bouton('Refuser', () => evaluer(base, e.id, false), 'danger')
       ] : null),
 
     el('h3', {}, 'Réunions'),
-    table([['Date', r => r.dateHeure.slice(0, 16).replace('T', ' ')], ['Lieu', r => r.lieu], ['Ordre du jour', r => r.ordreDuJour], ['Compte rendu', r => r.compteRendu]],
+    table([['Date', r => dateFr(r.dateHeure)], ['Lieu', r => r.lieu], ['Ordre du jour', r => r.ordreDuJour], ['Compte rendu', r => r.compteRendu]],
       s.reunions, enseignant ? r => [
         bouton('Modifier', () => { etat.reunion = r; afficher(); }),
         bouton('Supprimer', () => confirm('Supprimer cette réunion ?') && executer(() => api(`${base}/reunions/${r.id}`, 'DELETE')), 'danger')
       ] : null),
 
     el('h3', {}, 'Observations'),
-    table([['Date', o => o.date], ['Observation', o => o.contenu], ['Recommandation', o => o.recommandation]], s.observations),
+    table([['Date', o => dateFr(o.date)], ['Observation', o => o.contenu], ['Recommandation', o => o.recommandation]], s.observations),
 
     el('h3', {}, 'Livrables'),
-    table([['Titre', lien], ['Description', l => l.description], ['Déposé le', l => l.dateDepot]], s.livrables)
+    table([['Titre', lien], ['Description', l => l.description], ['Déposé le', l => dateFr(l.dateDepot)]], s.livrables)
   ];
 
   if (enseignant) {
