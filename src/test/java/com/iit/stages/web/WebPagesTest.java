@@ -99,6 +99,11 @@ class WebPagesTest {
                 .andExpect(model().attributeHasFieldErrors("form", "nom", "email"))
                 .andExpect(content().string(containsString("Le nom est obligatoire")))
                 .andExpect(content().string(containsString("value=\"WEB002\"")));
+        // apostrophe typographique : Spring retire l'apostrophe droite des messages de formulaire
+        mvc.perform(post("/etudiants").param("email", ""))
+                .andExpect(content().string(containsString("L’email est obligatoire")));
+        mvc.perform(post("/enseignants").param("email", ""))
+                .andExpect(content().string(containsString("L’email est obligatoire")));
     }
 
     @Test

@@ -129,7 +129,7 @@ class RestApiTest {
     void corpsInvalideDonne400AvecDetailLisible() throws Exception {
         envoyer(post("/api/etudiants"), map("matricule", "X", "nom", "", "prenom", "P", "email", "pas-un-email"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail", allOf(containsString("nom : "), containsString("email : "))));
+                .andExpect(jsonPath("$.detail", allOf(containsString("nom : ne doit pas être vide"), containsString("email : "))));
         envoyer(post("/api/stages"), map("sujet", "S")).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail", containsString("dateDebut : ")));
     }
