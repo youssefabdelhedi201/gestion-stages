@@ -12,6 +12,7 @@ services:
       interval: 5s
       retries: 10
 
+  # interface SSR (Thymeleaf) et API REST
   app:
     build: .
     ports:
@@ -20,9 +21,22 @@ services:
       DB_URL: jdbc:postgresql://db:5432/stages
       DB_USER: stages
       DB_PASSWORD: stages
+      CSR_URL: http://localhost:8081/
     depends_on:
       db:
         condition: service_healthy
+
+  # interface CSR (JavaScript), sur son propre port
+  csr:
+    build:
+      context: .
+      dockerfile: docker/csr/Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      app:
+        condition: service_started
+        restart: true
 
 volumes:
   db-data:

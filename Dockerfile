@@ -4,6 +4,8 @@ WORKDIR /src
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
 COPY src ./src
+# le client CSR a son propre conteneur (docker/csr)
+RUN rm -r src/main/resources/static/csr
 RUN mvn -q -B package -DskipTests
 
 # Run stage

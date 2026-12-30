@@ -296,6 +296,8 @@ async function demarrer() {
   document.querySelectorAll('[data-role]').forEach(a => { a.hidden = a.dataset.role !== moi.role; });
   document.getElementById('compte').textContent = moi.email;
   document.getElementById('deconnexion').onclick = deconnecter;
+  // Docker : ce client est seul sur le port 8081, l interface SSR est sur le port 8080
+  if (location.port === '8081') document.getElementById('ssr').href = `http://${location.hostname}:8080/`;
   window.addEventListener('hashchange', () => { message.hidden = true; afficher(); });
   await afficher();
 }
