@@ -21,6 +21,7 @@ All Java paths start with `src/main/java/com/iit/stages/api/`.
 | `StageRestController.java` | CRUD for internships, statistics |
 | `EncadrantRestController.java` | Supervisor's space: students, stages, follow-up, réunions, observations, validating étapes |
 | `StagiaireRestController.java` | Student's space: my stages, follow-up, declaring étapes, depositing livrables |
+| `CompteRestController.java` | `GET /api/moi`: the logged-in account, its role and the CSRF token |
 | `dto/Dtos.java` | All DTOs (records): what comes in (`...Request`) and what goes out (`...Dto`) |
 | `ApiMapper.java` | Converts entity ↔ DTO |
 | `SuiviAssembler.java` | Puts a whole follow-up in one JSON response |
@@ -164,30 +165,32 @@ Content-Type: application/json
 ## 5. How my part connects to the two others
 
 - **Youssef (domain, persistence)**: my controllers call `EtudiantService`, `StageService`, `SuiviService`, etc. I never call a repository. Ownership rules are in `SuiviService`, so they also protect Aziz's pages.
-- **Aziz (SSR)**: a second interface on the same services and the same database. A student added in my CSR client appears in his pages. The CSS file `/css/app.css` is shared, and the menu link **Version SSR** goes to `/`.
+- **Aziz (SSR)**: a second interface on the same services and the same database. A student added in my CSR client appears in his pages. The CSS file `/css/app.css` is shared, and the menu link **Version SSR** goes back to them.
 
-There is no login: the acting person is chosen in a list and appears in the URL. The 403 check is therefore a business rule, not real security. A real application would add authentication (for example Spring Security).
+Everyone logs in first (Spring Security). At startup the client reads `GET /api/moi`: the role decides which screens are shown, and the CSRF token is sent in the `X-CSRF-TOKEN` header with every change. Without a login the API answers **401**; with the wrong account, **403**.
+
+With Docker the client has its own container (`docker/csr/`): nginx serves the page on port 8081 and forwards `/api` and the login to the `app` container. The browser sees one origin, so there is no CORS to configure.
 
 ## 6. How to demo it
 
-1. Start the application (`mvn spring-boot:run`) and open `http://localhost:8080/csr/index.html` (the full file name is needed). Demo data is loaded automatically.
+1. Start the application (`mvn spring-boot:run`) and open `http://localhost:8080/csr/index.html` (the full file name is needed), or start Docker and open `http://localhost:8081`. Log in as the administrator (accounts at the end of `application.properties`).
 2. Press **F12**, open the **Network** tab, select the **Fetch/XHR** filter.
 3. Click **Étudiants**: two `GET` requests appear (`etudiants`, `enseignants`). Click one and show **Headers** (method, status) and **Response** (the JSON).
 4. Add a student: show the `POST`, its **Payload** and the status **201**. The page did not reload.
 5. Add the same student again: status **409** and the red message.
 6. Delete that new student: status **204**, empty response.
-7. **Espace étudiant**: choose Youssef, open **Suivi**, declare an étape.
-8. **Espace enseignant**: choose Sami Trabelsi, open **Suivi**, validate it, and show the avancement changing.
-9. Show a 403 by typing `http://localhost:8080/api/enseignants/2/stages/1` in the address bar (Leila is not the encadrant).
+7. Log in as Youssef (`youssef@example.com`), open **Suivi**, declare an étape.
+8. Log in as Sami Trabelsi (`sami.trabelsi@example.com`), open **Suivi**, validate it, and show the avancement changing.
+9. Still as Sami, show a 403 by typing `/api/enseignants/2/stages/1` after the host in the address bar (that space belongs to Leila).
 
-Without a browser: `curl -i http://localhost:8080/api/statistiques`.
+Without a browser: `curl -i http://localhost:8080/api/statistiques` answers **401**, because it is not logged in.
 
 Tests: `mvn test` (the API tests use `MockMvc`: they send fake HTTP requests without starting a server, and each test is rolled back).
 
 ## 7. Likely teacher questions
 
 **1. What is REST?**
-A style of API: resources identified by URLs, standard HTTP methods, standard status codes, and no session state kept on the server.
+A style of API: resources identified by URLs, standard HTTP methods, standard status codes, and no session state kept on the server. Our login uses a session, so our API is not strictly stateless; a JWT would make it so.
 
 **2. Difference between `POST` and `PUT`?**
 `POST` creates a new resource (201). `PUT` replaces an existing one; sending it twice gives the same result (idempotent).

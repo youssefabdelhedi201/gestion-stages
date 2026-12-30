@@ -14,16 +14,18 @@ All Java paths are under `src/main/java/com/iit/stages/`.
 | `domain/entity/Etudiant`, `Enseignant`, `Entreprise` | the people and the companies |
 | `domain/entity/Stage` | the internship, centre of the model |
 | `domain/entity/Reunion`, `Observation`, `EtapeProgression`, `Livrable` | follow-up of an internship |
+| `domain/entity/Utilisateur`, `Role` | login account (hashed password) and its role |
 | `domain/entity/StatutEtape`, `StatutStage` | enums |
 | `domain/repository/*Repository` | database access (Spring Data JPA) |
 | `domain/service/EtudiantService`, `EnseignantService`, `EntrepriseService`, `StageService` | management rules |
+| `domain/service/CompteService` | sign-up, first administrator, password hashing |
 | `domain/service/SuiviService` | follow-up rules and ownership checks |
 | `domain/service/StatistiqueService`, `Statistiques`, `StageData` | dashboard numbers and data objects |
 | `domain/exception/*` | `NotFoundException`, `BusinessRuleException`, `AccesRefuseException` |
 | `domain/config/DataSeeder` | demo data (not loaded with the `test` profile) |
 | `src/main/resources/application.properties` | database configuration |
 | `src/test/java/com/iit/stages/domain/RepositoryTest`, `ServiceTest` | my tests |
-| `Dockerfile`, `docker-compose.yml` | deployment |
+| `Dockerfile`, `docker/csr/`, `docker-compose.yml` | deployment |
 
 ## 3. How it works, step by step
 
@@ -109,7 +111,7 @@ In `update` methods there is no `save`: the entity is **managed**, so Hibernate 
 
 ### Step 6: who is allowed
 
-There is no login, but the service checks ownership:
+Spring Security (`security/SecurityConfig`) first checks the account, its role and the id in the URL. The service then checks ownership of the internship:
 
 ```java
 Enseignant encadrant = stage.getEtudiant().getEncadrant();
@@ -118,7 +120,7 @@ if (encadrant == null || !encadrant.getId().equals(enseignantId)) {
 }
 ```
 
-`stageDe` does the same for the student. The check is in the service, so hiding a button is not the only protection. It does not prove who the user is: that would need authentication.
+`stageDe` does the same for the student. The check is in the service, so hiding a button is not the only protection. Spring Security proves who the user is; the service decides what they may do with this internship.
 
 ### Step 7: safe links
 
@@ -136,19 +138,19 @@ A link such as `javascript:...` would run code when clicked in a page (XSS). Onl
 
 The `Dockerfile` is **multi-stage**: the first stage has Maven and builds `gestion-stages-1.0.0.jar`; the final image contains only a Java 21 runtime and the jar, and runs as the non-root user `app`.
 
-In `docker-compose.yml`, service `db` is PostgreSQL 16 with a **volume** (data survives a restart) and a **healthcheck** (`pg_isready`). Service `app` waits with `depends_on: condition: service_healthy`, and receives `DB_URL`, `DB_USER`, `DB_PASSWORD`:
+In `docker-compose.yml`, service `db` is PostgreSQL 16 with a **volume** (data survives a restart) and a **healthcheck** (`pg_isready`). Service `app` waits with `depends_on: condition: service_healthy`, and receives `DB_URL`, `DB_USER`, `DB_PASSWORD`: Service `csr` is nginx with the JavaScript client, on port 8081.
 
 ```properties
 spring.datasource.url=${DB_URL:jdbc:h2:mem:stages;DB_CLOSE_DELAY=-1}
 ```
 
-This means: use `DB_URL` if it exists, otherwise H2. The same jar works in both places.
+This means: use `DB_URL` if it exists, otherwise H2. The same code works in both places.
 
 ## 4. One scenario from click to database and back
 
 The teacher Sami validates a progress step in the CSR client.
 
-1. In "Espace enseignant", Sami chooses their name, clicks **Suivi**, then **Valider** and types a comment.
+1. Sami logs in, clicks **Suivi**, then **Valider** and types a comment.
 2. `app.js` sends `PUT /api/enseignants/1/etapes/2` with `{"valider": true, "commentaire": "Ok"}`.
 3. `EncadrantRestController.evaluer` (Firas) checks the input and calls `suivi.evaluerEtape(1, 2, true, "Ok")`.
 4. A transaction starts. `etapes.findById(2)` runs a `SELECT`.
@@ -181,12 +183,12 @@ With the demo data, the progress goes from 20 % to 40 %.
 
 ## 6. How to demo it
 
-1. Run `docker compose up --build` (or `mvn spring-boot:run` without Docker) and open http://localhost:8080/csr/index.html.
+1. Run `docker compose up --build` (or `mvn spring-boot:run` without Docker) and open http://localhost:8081 (without Docker: http://localhost:8080/csr/index.html). Log in as the administrator (accounts at the end of `application.properties`).
 2. **Statistiques**: show the numbers computed by `StatistiqueService`.
 3. **Entreprises**: try to delete SoftSfax. It is refused because it has an internship.
 4. **Stages**: add a second internship for Youssef on the same dates. The overlap is refused.
-5. **Espace étudiant**: as Youssef, submit a deliverable with the link `ftp://test`. It is refused.
-6. **Espace enseignant**: as Sami, validate "Conception UML" and show that progress becomes 40 %. As Leila, show that no internship is listed.
+5. Log in as Youssef and submit a deliverable with the link `ftp://test`. It is refused.
+6. Log in as Sami, validate "Conception UML" and show that progress becomes 40 %. Sign up as Leila (`leila.gharbi@example.com`) and show that no internship is listed.
 7. Run `mvn test` and show `RepositoryTest` and `ServiceTest`.
 8. With Docker: `docker compose down`, then `up` again: the data is still there (volume).
 
@@ -214,7 +216,7 @@ With `ORDINAL` the database stores positions; reordering the enum would change t
 The query `chevauche`: start of one <= end of the other, both ways. Two requests at exactly the same moment could still both pass; a database constraint or lock would be needed.
 
 **8. Is the application secure?**
-No login: anyone can choose any identity. The services check ownership, and only `http`/`https` links are accepted. Real security would use Spring Security.
+Yes. Spring Security asks for a login, checks the role and compares the id in the URL with the account. Passwords are hashed with BCrypt and changes need a CSRF token. The services check ownership, and only `http`/`https` links are accepted. Limits: no email confirmation, no password reset, no limit on login attempts.
 
 **9. Why check uniqueness in the service if the database has a unique constraint?**
 The service gives a clear message; the constraint is the final guarantee.
