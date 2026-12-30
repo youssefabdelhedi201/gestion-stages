@@ -9,14 +9,14 @@
 <body>
 <nav>
   <strong>Stages · CSR</strong>
-  <a href="#stats">Statistiques</a>
-  <a href="#etudiants">Étudiants</a>
-  <a href="#enseignants">Enseignants</a>
-  <a href="#entreprises">Entreprises</a>
-  <a href="#stages">Stages</a>
-  <a href="#encadrant">Espace enseignant</a>
-  <a href="#stagiaire">Espace étudiant</a>
-  <a href="/">Version SSR</a>
+  <a data-role="ADMIN" href="#stats" hidden>Statistiques</a>
+  <a data-role="ADMIN" href="#etudiants" hidden>Étudiants</a>
+  <a data-role="ADMIN" href="#enseignants" hidden>Enseignants</a>
+  <a data-role="ADMIN" href="#entreprises" hidden>Entreprises</a>
+  <a data-role="ADMIN" href="#stages" hidden>Stages</a>
+  <a id="ssr" href="/">Version SSR</a>
+  <span id="compte"></span>
+  <button type="button" id="deconnexion">Déconnexion</button>
 </nav>
 <main>
   <p id="message" class="flash" hidden></p>

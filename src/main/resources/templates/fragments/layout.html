@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(titre)">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,16 +7,22 @@
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<nav th:fragment="nav">
+<nav th:fragment="nav" th:with="csr=${@environment.getProperty('app.csr.url')}">
   <strong>Gestion des stages</strong>
-  <a th:href="@{/}">Tableau de bord</a>
-  <a th:href="@{/etudiants}">Étudiants</a>
-  <a th:href="@{/enseignants}">Enseignants</a>
-  <a th:href="@{/entreprises}">Entreprises</a>
-  <a th:href="@{/stages}">Stages</a>
-  <a th:href="@{/encadrant}">Espace enseignant</a>
-  <a th:href="@{/stagiaire}">Espace étudiant</a>
-  <a th:href="@{/csr/index.html}">Version CSR</a>
+  <th:block sec:authorize="hasRole('ADMIN')">
+    <a th:href="@{/}">Tableau de bord</a>
+    <a th:href="@{/etudiants}">Étudiants</a>
+    <a th:href="@{/enseignants}">Enseignants</a>
+    <a th:href="@{/entreprises}">Entreprises</a>
+    <a th:href="@{/stages}">Stages</a>
+  </th:block>
+  <a sec:authorize="hasRole('ENSEIGNANT')" th:href="@{/encadrant}">Mon espace enseignant</a>
+  <a sec:authorize="hasRole('ETUDIANT')" th:href="@{/stagiaire}">Mon espace étudiant</a>
+  <a th:href="${csr}">Version CSR</a>
+  <form method="post" th:action="@{/deconnexion}">
+    <span sec:authentication="name"></span>
+    <button type="submit">Déconnexion</button>
+  </form>
 </nav>
 
 <!-- messages flash : présents une seule fois, juste après une redirection -->

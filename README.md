@@ -5,13 +5,13 @@ An administrator manages students, teachers, companies and internships and assig
 
 Java 21, Spring Boot 3.5, Spring Data JPA, Thymeleaf, plain JavaScript, PostgreSQL or H2.
 
-**There is no login.** The acting person is chosen from a list and appears in the URL. The services check ownership (a teacher only follows their own students, a student only their own internships), but anyone can pick any identity. Do not expose this application on a public network.
+**Login.** Spring Security protects every page and the REST API. There are three roles: `ADMIN` (dashboard, students, teachers, companies, internships), `ENSEIGNANT` and `ETUDIANT` (their own space only: the id in the URL must be the one of the logged-in account). Sign-up only works with the email of a student or teacher already added by the administrator, and that email decides the role. Passwords are hashed with BCrypt. The first administrator and two demo accounts are created at startup from the `app.*` lines of `application.properties`; set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `DEMO_PASSWORD` outside a demo. Known limits: no email confirmation, no password reset, no limit on login attempts.
 
 ## Architecture
 
 ```
  Browser                          Browser
-    | HTML pages (SSR)               | JSON (CSR, /csr/index.html)
+    | HTML pages (SSR)               | JSON (CSR)
     v                                v
  web (MVC + Thymeleaf)            api (REST + DTOs)
     \                                /
@@ -31,6 +31,7 @@ Java 21, Spring Boot 3.5, Spring Data JPA, Thymeleaf, plain JavaScript, PostgreS
 | Package / folder | Content | Owner |
 |---|---|---|
 | `com.iit.stages.domain` | entities, repositories, services, exceptions, demo data | Youssef Abdelhedi (Étudiant 3) |
+| `com.iit.stages.security` | login, roles, access rules by URL | team |
 | `com.iit.stages.web`, `templates/`, `static/css/` | server-side rendered pages | Mohammed Aziz Mtibaa (Étudiant 1) |
 | `com.iit.stages.api`, `static/csr/` | REST API and JavaScript client | Firas Bech (Étudiant 2) |
 
@@ -67,7 +68,15 @@ Enseignant 1 ----- * Etudiant 1 ----- * Stage * ----- 1 Entreprise
 docker compose up --build
 ```
 
-Open http://localhost:8080 (SSR) or http://localhost:8080/csr/index.html (CSR). Data is kept in the `db-data` volume; `docker compose down -v` erases it.
+Three containers start:
+
+| Container | Contains | Port |
+|---|---|---|
+| `app` | Spring Boot: SSR pages and REST API | http://localhost:8080 |
+| `csr` | nginx: the JavaScript client, forwards `/api` and the login to `app` (`docker/csr/`) | http://localhost:8081 |
+| `db` | PostgreSQL 16 | not published |
+
+Wait about 15 seconds after the start before opening a page. Data is kept in the `db-data` volume; `docker compose down -v` erases it.
 
 ## Run without Docker (H2, in memory)
 
@@ -77,7 +86,7 @@ Needs JDK 21 and Maven.
 mvn spring-boot:run
 ```
 
-Same URLs. Data is lost when the application stops. H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:stages`, user `sa`, empty password).
+Open http://localhost:8080 (SSR) or http://localhost:8080/csr/index.html (CSR). Data is lost when the application stops. H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:stages`, user `sa`, empty password).
 
 In both cases demo data is inserted when the database has no teacher. The database can be changed with `DB_URL`, `DB_USER`, `DB_PASSWORD`.
 

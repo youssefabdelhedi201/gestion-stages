@@ -2,8 +2,10 @@ package com.iit.stages.web;
 
 import com.iit.stages.domain.entity.Stage;
 import com.iit.stages.domain.service.*;
+import com.iit.stages.security.UtilisateurConnecte;
 import com.iit.stages.web.form.*;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,10 +26,10 @@ public class StagiaireWebController {
         this.etudiants = etudiants; this.stages = stages; this.suivi = suivi;
     }
 
+    /** L'étudiant connecté arrive dans son propre espace. */
     @GetMapping
-    public String choisir(Model model) {
-        model.addAttribute("etudiants", etudiants.findAll());
-        return "stagiaire/choix";
+    public String monEspace(@AuthenticationPrincipal UtilisateurConnecte moi) {
+        return "redirect:/stagiaire/" + moi.getPersonneId();
     }
 
     @GetMapping("/{etudiantId}")

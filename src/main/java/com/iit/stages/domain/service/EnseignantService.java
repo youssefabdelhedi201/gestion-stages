@@ -12,9 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class EnseignantService {
     private final EnseignantRepository enseignants;
     private final EtudiantRepository etudiants;
+    private final UtilisateurRepository comptes;
 
-    public EnseignantService(EnseignantRepository enseignants, EtudiantRepository etudiants) {
-        this.enseignants = enseignants; this.etudiants = etudiants;
+    public EnseignantService(EnseignantRepository enseignants, EtudiantRepository etudiants,
+                             UtilisateurRepository comptes) {
+        this.enseignants = enseignants; this.etudiants = etudiants; this.comptes = comptes;
     }
 
     public List<Enseignant> findAll() { return enseignants.findAll(org.springframework.data.domain.Sort.by("nom", "prenom")); }
@@ -34,6 +36,11 @@ public class EnseignantService {
     public Enseignant update(Long id, Enseignant data) {
         Enseignant e = findById(id);
         if (enseignants.existsByEmailAndIdNot(data.getEmail(), id)) throw new BusinessRuleException("Cet email est déjà utilisé");
+        // le compte de connexion garde le meme email
+        comptes.findByEnseignantId(id).ifPresent(c -> {
+            if (comptes.existsByEmailAndIdNot(data.getEmail(), c.getId())) throw new BusinessRuleException("Cet email est déjà utilisé");
+            c.setEmail(data.getEmail());
+        });
         e.setNom(data.getNom());
         e.setPrenom(data.getPrenom());
         e.setEmail(data.getEmail());
@@ -47,6 +54,7 @@ public class EnseignantService {
         if (etudiants.existsByEncadrantId(id)) {
             throw new BusinessRuleException(e.getNomComplet() + " encadre des étudiants : réaffectez-les d'abord");
         }
+        comptes.findByEnseignantId(id).ifPresent(comptes::delete);
         enseignants.delete(e);
     }
 }
