@@ -8,6 +8,8 @@ nav { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; pa
 nav a { color: #fff; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 nav strong { margin-right: auto; }
+nav form { display: flex; gap: .6rem; align-items: center; margin: 0; }
+nav button { background: transparent; border-color: #fff; padding: .15rem .7rem; }
 
 main { max-width: 68rem; margin: 0 auto; padding: 1rem; }
 h1, h2, h3 { line-height: 1.25; color: var(--bleu); }
@@ -49,9 +51,6 @@ button.danger { background: var(--rouge); border-color: var(--rouge); }
 .badge.REFUSEE { background: #fdeceb; }
 .badge.DECLAREE { background: #fff3cd; }
 progress { width: 100%; height: 1rem; accent-color: var(--bleu); }
-.choix { list-style: none; padding: 0; display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-.choix a { display: block; padding: .8rem 1rem; background: #fff; border: 1px solid var(--bord); border-radius: 8px; text-decoration: none; }
-.choix a:hover { border-color: var(--bleu); }
 
 @media (max-width: 40rem) {
   main { padding: .7rem; }

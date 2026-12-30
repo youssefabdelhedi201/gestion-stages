@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscription')}"></head>
+<body>
+<nav><strong>Gestion des stages</strong></nav>
+<main>
+  <h1>Créer un compte</h1>
+  <p>Utilisez l’email enregistré par l’administrateur : il détermine votre rôle, étudiant ou enseignant.</p>
+  <form class="carte" method="post" th:object="${form}" th:action="@{/inscription}">
+    <div class="flash erreur" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+    </div>
+    <label>Email
+      <input type="email" th:field="*{email}" autocomplete="username">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    <label>Mot de passe (8 caractères minimum)
+      <input type="password" name="motDePasse" autocomplete="new-password">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></p>
+    <label>Confirmer le mot de passe
+      <input type="password" name="confirmation" autocomplete="new-password">
+    </label>
+    <p class="champ-erreur" th:if="${#fields.hasErrors('confirmation')}" th:errors="*{confirmation}"></p>
+    <button type="submit">Créer le compte</button>
+    <a th:href="@{/connexion}">J’ai déjà un compte</a>
+  </form>
+</main>
+</body>
+</html>

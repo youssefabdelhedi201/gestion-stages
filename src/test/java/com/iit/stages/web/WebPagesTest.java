@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.iit.stages.domain.entity.*;
 import com.iit.stages.domain.service.*;
+import com.iit.stages.security.ConnexionDeTest;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
+@Import(ConnexionDeTest.class)
 class WebPagesTest {
     @Autowired MockMvc mvc;
     @Autowired EnseignantService enseignants;
@@ -73,10 +76,8 @@ class WebPagesTest {
         page("/stages", "Sujet web de test");
         page("/stages/nouveau", "WebCorp");
         page("/stages/" + stage.getId() + "/modifier", "value=\"" + stage.getDateDebut() + "\"");
-        page("/encadrant", "Webprof");
         page("/encadrant/" + prof.getId(), "Sujet web de test");
         page("/encadrant/" + prof.getId() + "/stages/" + stage.getId(), "value=\"2030-01-15T10:30\"");
-        page("/stagiaire", "Webetu");
         page("/stagiaire/" + etudiant.getId(), "Sujet web de test");
         page("/stagiaire/" + etudiant.getId() + "/stages/" + stage.getId(), "https://example.com/depot");
     }

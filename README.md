@@ -5,7 +5,7 @@ An administrator manages students, teachers, companies and internships and assig
 
 Java 21, Spring Boot 3.5, Spring Data JPA, Thymeleaf, plain JavaScript, PostgreSQL or H2.
 
-**There is no login.** The acting person is chosen from a list and appears in the URL. The services check ownership (a teacher only follows their own students, a student only their own internships), but anyone can pick any identity. Do not expose this application on a public network.
+**Login.** Spring Security protects every page and the REST API. There are three roles: `ADMIN` (dashboard, students, teachers, companies, internships), `ENSEIGNANT` and `ETUDIANT` (their own space only: the id in the URL must be the one of the logged-in account). Sign-up only works with the email of a student or teacher already added by the administrator, and that email decides the role. Passwords are hashed with BCrypt. The first administrator and two demo accounts are created at startup from the `app.*` lines of `application.properties`; set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `DEMO_PASSWORD` outside a demo. Known limits: no email confirmation, no password reset, no limit on login attempts.
 
 ## Architecture
 
@@ -31,6 +31,7 @@ Java 21, Spring Boot 3.5, Spring Data JPA, Thymeleaf, plain JavaScript, PostgreS
 | Package / folder | Content | Owner |
 |---|---|---|
 | `com.iit.stages.domain` | entities, repositories, services, exceptions, demo data | Youssef Abdelhedi (Étudiant 3) |
+| `com.iit.stages.security` | login, roles, access rules by URL | team |
 | `com.iit.stages.web`, `templates/`, `static/css/` | server-side rendered pages | Mohammed Aziz Mtibaa (Étudiant 1) |
 | `com.iit.stages.api`, `static/csr/` | REST API and JavaScript client | Firas Bech (Étudiant 2) |
 

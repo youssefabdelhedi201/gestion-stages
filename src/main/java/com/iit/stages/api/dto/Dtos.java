@@ -9,6 +9,9 @@ import java.util.List;
 public final class Dtos {
     private Dtos() {}
 
+    /** Compte connecte. personneId = id de l'etudiant ou de l'enseignant, null pour l'administrateur. */
+    public record MoiDto(String email, String role, Long personneId, String csrf) {}
+
     public record EtudiantRequest(@NotBlank @Size(max = 255) String matricule, @NotBlank @Size(max = 255) String nom, @NotBlank @Size(max = 255) String prenom,
                                   @NotBlank @Email @Size(max = 255) String email, @Size(max = 255) String filiere) {}
     public record EtudiantDto(Long id, String matricule, String nom, String prenom, String email, String filiere,

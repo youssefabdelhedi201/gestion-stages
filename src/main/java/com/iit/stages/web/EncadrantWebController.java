@@ -2,8 +2,10 @@ package com.iit.stages.web;
 
 import com.iit.stages.domain.entity.Stage;
 import com.iit.stages.domain.service.*;
+import com.iit.stages.security.UtilisateurConnecte;
 import com.iit.stages.web.form.*;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -26,11 +28,10 @@ public class EncadrantWebController {
         this.enseignants = enseignants; this.etudiants = etudiants; this.stages = stages; this.suivi = suivi;
     }
 
-    /** Pas de connexion : l'enseignant se choisit dans la liste. */
+    /** L'enseignant connecté arrive dans son propre espace. */
     @GetMapping
-    public String choisir(Model model) {
-        model.addAttribute("enseignants", enseignants.findAll());
-        return "encadrant/choix";
+    public String monEspace(@AuthenticationPrincipal UtilisateurConnecte moi) {
+        return "redirect:/encadrant/" + moi.getPersonneId();
     }
 
     @GetMapping("/{enseignantId}")

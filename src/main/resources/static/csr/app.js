@@ -2,13 +2,16 @@
 const vue = document.getElementById('vue');
 const message = document.getElementById('message');
 
+// Compte connecte, lu au demarrage : { email, role, personneId, csrf }
+let moi = null;
+
 // ---------- appels HTTP ----------
 async function api(url, method = 'GET', body) {
-  const res = await fetch('/api' + url, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined
-  });
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (method !== 'GET') headers['X-CSRF-TOKEN'] = moi.csrf; // sans ce jeton, le serveur refuse la modification
+  const res = await fetch('/api' + url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  if (res.status === 401) location.href = '/connexion'; // session terminee
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) throw new Error(data?.detail || 'Erreur ' + res.status);
   return data;
@@ -172,33 +175,24 @@ async function pageStats() {
 }
 
 // ---------- espaces enseignant et etudiant ----------
-const choix = { encadrant: {}, stagiaire: {} };
+const etat = { stage: null, reunion: null };
 
-async function pageEspace(role) {
-  const enseignant = role === 'encadrant';
-  const personnes = await api(enseignant ? '/enseignants' : '/etudiants');
-  const etat = choix[role];
-
-  const select = el('select', {}, el('option', { value: '' }, 'Choisir...'),
-    ...personnes.map(p => el('option', { value: p.id }, p.prenom + ' ' + p.nom)));
-  select.value = etat.personne ?? '';
-  select.onchange = () => { etat.personne = select.value; etat.stage = null; etat.reunion = null; afficher(); };
-
-  const contenu = [el('h1', {}, enseignant ? 'Espace enseignant' : 'Espace étudiant'), el('label', {}, 'Je suis', select)];
-  if (etat.personne) {
-    const base = enseignant ? `/enseignants/${etat.personne}` : `/etudiants/${etat.personne}`;
-    if (enseignant) {
-      const affectes = await api(base + '/etudiants');
-      contenu.push(el('h2', {}, 'Étudiants affectés'),
-        table([['Matricule', e => e.matricule], ['Nom', e => e.prenom + ' ' + e.nom], ['Email', e => e.email]], affectes));
-    }
-    const stages = await api(base + '/stages');
-    contenu.push(el('h2', {}, 'Stages'),
-      table([['Sujet', s => s.sujet], ['Étudiant', s => s.etudiant], ['Entreprise', s => s.entreprise], ['Statut', s => statut(s.statut)]],
-        stages, s => [bouton('Suivi', () => { etat.stage = s.id; etat.reunion = null; afficher(); })]));
-    if (!stages.some(s => s.id === etat.stage)) etat.stage = null; // stage supprime ou reaffecte
-    if (etat.stage) contenu.push(...await blocSuivi(enseignant, base, etat));
+// L'identite vient du compte connecte, plus d'une liste. Le serveur refuse l'id d'une autre personne.
+async function pageEspace() {
+  const enseignant = moi.role === 'ENSEIGNANT';
+  const base = (enseignant ? '/enseignants/' : '/etudiants/') + moi.personneId;
+  const contenu = [el('h1', {}, enseignant ? 'Mon espace enseignant' : 'Mon espace étudiant')];
+  if (enseignant) {
+    const affectes = await api(base + '/etudiants');
+    contenu.push(el('h2', {}, 'Étudiants affectés'),
+      table([['Matricule', e => e.matricule], ['Nom', e => e.prenom + ' ' + e.nom], ['Email', e => e.email]], affectes));
   }
+  const stages = await api(base + '/stages');
+  contenu.push(el('h2', {}, 'Stages'),
+    table([['Sujet', s => s.sujet], ['Étudiant', s => s.etudiant], ['Entreprise', s => s.entreprise], ['Statut', s => statut(s.statut)]],
+      stages, s => [bouton('Suivi', () => { etat.stage = s.id; etat.reunion = null; afficher(); })]));
+  if (!stages.some(s => s.id === etat.stage)) etat.stage = null; // stage supprime ou reaffecte
+  if (etat.stage) contenu.push(...await blocSuivi(enseignant, base, etat));
   vue.replaceChildren(...contenu);
 }
 
@@ -279,14 +273,30 @@ function formulaireReunion(base, url, etat) {
 async function afficher() {
   const page = location.hash.slice(1) || 'stats';
   try {
-    if (RESSOURCES[page]) await pageRessource(page);
+    if (moi.role !== 'ADMIN') await pageEspace();
+    else if (RESSOURCES[page]) await pageRessource(page);
     else if (page === 'stages') await pageStages();
-    else if (page === 'encadrant' || page === 'stagiaire') await pageEspace(page);
     else await pageStats();
   } catch (e) {
     afficherMessage(e.message, true);
   }
 }
 
-window.addEventListener('hashchange', () => { message.hidden = true; afficher(); });
-afficher();
+async function deconnecter() {
+  await fetch('/deconnexion', { method: 'POST', headers: { 'X-CSRF-TOKEN': moi.csrf } });
+  location.href = '/connexion?deconnecte';
+}
+
+async function demarrer() {
+  try {
+    moi = await api('/moi');
+  } catch (e) {
+    return afficherMessage(e.message, true);
+  }
+  document.querySelectorAll('[data-role]').forEach(a => { a.hidden = a.dataset.role !== moi.role; });
+  document.getElementById('compte').textContent = moi.email;
+  document.getElementById('deconnexion').onclick = deconnecter;
+  window.addEventListener('hashchange', () => { message.hidden = true; afficher(); });
+  await afficher();
+}
+demarrer();

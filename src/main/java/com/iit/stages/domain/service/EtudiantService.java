@@ -13,9 +13,11 @@ public class EtudiantService {
     private final EtudiantRepository etudiants;
     private final EnseignantRepository enseignants;
     private final StageRepository stages;
+    private final UtilisateurRepository comptes;
 
-    public EtudiantService(EtudiantRepository etudiants, EnseignantRepository enseignants, StageRepository stages) {
-        this.etudiants = etudiants; this.enseignants = enseignants; this.stages = stages;
+    public EtudiantService(EtudiantRepository etudiants, EnseignantRepository enseignants, StageRepository stages,
+                           UtilisateurRepository comptes) {
+        this.etudiants = etudiants; this.enseignants = enseignants; this.stages = stages; this.comptes = comptes;
     }
 
     public List<Etudiant> findAll() { return etudiants.findAll(org.springframework.data.domain.Sort.by("nom", "prenom")); }
@@ -42,6 +44,11 @@ public class EtudiantService {
         Etudiant e = findById(id);
         if (etudiants.existsByEmailAndIdNot(data.getEmail(), id)) throw new BusinessRuleException("Cet email est déjà utilisé");
         if (etudiants.existsByMatriculeAndIdNot(data.getMatricule(), id)) throw new BusinessRuleException("Ce matricule est déjà utilisé");
+        // le compte de connexion garde le meme email
+        comptes.findByEtudiantId(id).ifPresent(c -> {
+            if (comptes.existsByEmailAndIdNot(data.getEmail(), c.getId())) throw new BusinessRuleException("Cet email est déjà utilisé");
+            c.setEmail(data.getEmail());
+        });
         e.setNom(data.getNom());
         e.setPrenom(data.getPrenom());
         e.setEmail(data.getEmail());
@@ -65,6 +72,7 @@ public class EtudiantService {
         if (stages.existsByEtudiantId(id)) {
             throw new BusinessRuleException(e.getNomComplet() + " a un stage : supprimez d'abord le stage");
         }
+        comptes.findByEtudiantId(id).ifPresent(comptes::delete);
         etudiants.delete(e);
     }
 }

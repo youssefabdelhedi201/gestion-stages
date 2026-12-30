@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Connexion')}"></head>
+<body>
+<nav><strong>Gestion des stages</strong></nav>
+<main>
+  <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+  <p class="flash erreur" th:if="${param.erreur}">Email ou mot de passe incorrect</p>
+  <p class="flash" th:if="${param.deconnecte}">Vous êtes déconnecté</p>
+  <h1>Connexion</h1>
+  <form class="carte" method="post" th:action="@{/connexion}">
+    <label>Email
+      <input type="email" name="email" autocomplete="username" required autofocus>
+    </label>
+    <label>Mot de passe
+      <input type="password" name="motDePasse" autocomplete="current-password" required>
+    </label>
+    <button type="submit">Se connecter</button>
+    <a th:href="@{/inscription}">Créer un compte</a>
+  </form>
+</main>
+</body>
+</html>
