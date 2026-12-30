@@ -11,7 +11,7 @@ Java 21, Spring Boot 3.5, Spring Data JPA, Thymeleaf, plain JavaScript, PostgreS
 
 ```
  Browser                          Browser
-    | HTML pages (SSR)               | JSON (CSR, /csr/index.html)
+    | HTML pages (SSR)               | JSON (CSR)
     v                                v
  web (MVC + Thymeleaf)            api (REST + DTOs)
     \                                /
@@ -68,7 +68,15 @@ Enseignant 1 ----- * Etudiant 1 ----- * Stage * ----- 1 Entreprise
 docker compose up --build
 ```
 
-Open http://localhost:8080 (SSR) or http://localhost:8080/csr/index.html (CSR). Data is kept in the `db-data` volume; `docker compose down -v` erases it.
+Three containers start:
+
+| Container | Contains | Port |
+|---|---|---|
+| `app` | Spring Boot: SSR pages and REST API | http://localhost:8080 |
+| `csr` | nginx: the JavaScript client, forwards `/api` and the login to `app` (`docker/csr/`) | http://localhost:8081 |
+| `db` | PostgreSQL 16 | not published |
+
+Wait about 15 seconds after the start before opening a page. Data is kept in the `db-data` volume; `docker compose down -v` erases it.
 
 ## Run without Docker (H2, in memory)
 
@@ -78,7 +86,7 @@ Needs JDK 21 and Maven.
 mvn spring-boot:run
 ```
 
-Same URLs. Data is lost when the application stops. H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:stages`, user `sa`, empty password).
+Open http://localhost:8080 (SSR) or http://localhost:8080/csr/index.html (CSR). Data is lost when the application stops. H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:stages`, user `sa`, empty password).
 
 In both cases demo data is inserted when the database has no teacher. The database can be changed with `DB_URL`, `DB_USER`, `DB_PASSWORD`.
 
